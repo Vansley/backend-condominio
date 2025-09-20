@@ -13,35 +13,20 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-app.use(cors({
-  origin: "maroon-wombat-533950.hostingersite.com", // domínio do seu front
-  methods: ["GET", "POST", "PUT", "DELETE"],
-  credentials: true
-}));
-
-app.listen(3000, () => console.log("API rodando"));
-
-
 // CORS configuration
-// const allowedOrigins = process.env.NODE_ENV === 'production'
-//   ? [process.env.FRONTEND_URL, 'https://maroon-wombat-533950.hostingersite.com']
-//   : ['http://localhost:3000', 'http://localhost:5173'];
+const allowedOrigins = process.env.NODE_ENV === 'production'
+  ? [process.env.FRONTEND_URL, 'https://maroon-wombat-533950.hostingersite.com']
+  : ['http://localhost:5173', 'http://localhost:3000'];
 
-// app.use(cors({
-//   origin: (origin, callback) => {
-//     // Permite requests sem origin (Postman, curl) ou que estejam na lista
-//     if (!origin || allowedOrigins.includes(origin)) {
-//       callback(null, true);
-//     } else {
-//       callback(new Error('Not allowed by CORS'));
-//     }
-//   },
-//   credentials: true,
-//   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-//   allowedHeaders: ['Content-Type', 'Authorization']
-// }));
-
-// app.use(cors({ origin: true, credentials: true }));
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) callback(null, true);
+    else callback(new Error('Not allowed by CORS'));
+  },
+  credentials: true,
+  methods: ['GET','POST','PUT','DELETE','OPTIONS'],
+  allowedHeaders: ['Content-Type','Authorization']
+}));
 
 // Preflight para todos os endpoints
 app.options('*', cors());
@@ -95,6 +80,11 @@ app.use((error: any, _: express.Request, res: express.Response, __: express.Next
 const startServer = async () => {
   try {
     await initDatabase();
+    app.listen(PORT, () => {
+      console.log(`🚀 Server running on port ${PORT}`);
+      console.log(`📱 Environment: ${process.env.NODE_ENV || 'development'}`);
+      console.log(`🔗 Health check: http://localhost:${PORT}/health`);
+    });
   } catch (error) {
     console.error('Failed to start server:', error);
     process.exit(1);
