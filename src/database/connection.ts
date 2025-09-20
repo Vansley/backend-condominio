@@ -4,20 +4,23 @@ import bcrypt from 'bcryptjs';
 
 dotenv.config();
 
+console.log('Loaded DB_HOST:', process.env.DB_HOST);
+console.log('Loaded DB_USER:', process.env.DB_USER);
+console.log('Loaded DB_NAME:', process.env.DB_NAME);
+
 const dbConfig = {
   host: process.env.DB_HOST,
   port: parseInt(process.env.DB_PORT || '3306'),
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASS || '',
-  database: process.env.DB_NAME || 'u361926537_condominium_db',
+  user: process.env.DB_USER,
+  password: process.env.DB_PASS,
+  database: process.env.DB_NAME,
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
-  acquireTimeout: 60000,
-  timeout: 60000,
-  ssl: undefined,
+  connectTimeout: 60000, 
   charset: 'utf8mb4'
 };
+
 
 // Create connection pool
 export const pool = mysql.createPool(dbConfig);
