@@ -16,7 +16,7 @@ const PORT = process.env.PORT || 3001;
 // CORS configuration
 const allowedOrigins = process.env.NODE_ENV === 'production'
   ? [process.env.FRONTEND_URL, 'https://maroon-wombat-533950.hostingersite.com']
-  : ['http://localhost:5173', 'http://localhost:3000'];
+  : ['http://localhost:5173', 'http://new-server-localsites.vercel.app'];
 
 app.use(cors({
   origin: (origin, callback) => {
