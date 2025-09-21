@@ -17,7 +17,7 @@ const dbConfig = {
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
-  connectTimeout: 60000, 
+  connectTimeout: 60000,
   charset: 'utf8mb4'
 };
 
@@ -122,6 +122,24 @@ const runMigrations = async () => {
     // Create events table
     await pool.execute(`
       CREATE TABLE IF NOT EXISTS events (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        title VARCHAR(500) NOT NULL,
+        description TEXT NOT NULL,
+        date DATETIME NOT NULL,
+        location VARCHAR(255) NOT NULL,
+        image VARCHAR(500),
+        published BOOLEAN DEFAULT TRUE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_date (date),
+        INDEX idx_location (location),
+        INDEX idx_published (published)
+      )
+    `);
+
+    // Create avisos table
+    await pool.execute(`
+      CREATE TABLE IF NOT EXISTS avisos (
         id INT AUTO_INCREMENT PRIMARY KEY,
         title VARCHAR(500) NOT NULL,
         description TEXT NOT NULL,
@@ -298,6 +316,45 @@ const seedSampleData = async () => {
       }
 
       console.log('✅ Sample events created');
+    }
+
+    // Seed sample avisos data if table is empty
+    const [avisos] = await pool.execute('SELECT COUNT(*) as count FROM avisos');
+    const avisosCount = (avisos as any[])[0].count;
+
+    if (avisosCount === 0) {
+      const sampleAvisos = [
+        {
+          title: 'Assembleia Geral Extraordinária',
+          description: 'Convocamos todos os condôminos para a Assembleia Geral Extraordinária que será realizada no dia 30 de setembro de 2025, às 18h, no salão de festas.',
+          date: '2025-09-30 18:00:00',
+          location: 'Salão de Festas',
+          image: null
+        },
+        {
+          title: 'Manutenção da Iluminação do Condomínio',
+          description: 'Aviso sobre manutenção programada da iluminação das áreas comuns nos dias 25 e 26 de setembro. Pode haver interrupções temporárias.',
+          date: '2025-09-25 08:00:00',
+          location: 'Áreas Comuns',
+          image: null
+        },
+        {
+          title: 'Fechamento Temporário da Piscina',
+          description: 'A piscina ficará fechada para limpeza e manutenção nos dias 28 e 29 de setembro. Agradecemos a compreensão.',
+          date: '2025-09-28 07:00:00',
+          location: 'Área da Piscina',
+          image: null
+        }
+      ];
+
+      for (const aviso of sampleAvisos) {
+        await pool.execute(`
+      INSERT INTO avisos (title, description, date, location, image)
+      VALUES (?, ?, ?, ?, ?)
+    `, [aviso.title, aviso.description, aviso.date, aviso.location, aviso.image]);
+      }
+
+      console.log('✅ Sample avisos created');
     }
 
   } catch (error) {

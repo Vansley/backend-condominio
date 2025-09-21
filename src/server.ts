@@ -7,6 +7,7 @@ import { initDatabase } from './database/connection.js';
 import authRoutes from './routes/authRoutes.js';
 import reservationRoutes from './routes/reservationRoutes.js';
 import newsRoutes from './routes/newsRoutes.js';
+import avisosRoutes from './routes/avisosRoutes.js';
 
 dotenv.config();
 
@@ -48,6 +49,7 @@ app.use('/uploads', express.static('uploads'));
 app.use('/api/auth', authRoutes);
 app.use('/api/reservations', reservationRoutes);
 app.use('/api/news', newsRoutes);
+app.use('/api/avisos', avisosRoutes);
 
 // Health check
 app.get('/health', (_, res) => {
