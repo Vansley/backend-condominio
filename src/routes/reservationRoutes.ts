@@ -6,7 +6,8 @@ import {
   deleteReservation,
   getAvailableDates,
   generateReservationBoleto,
-  generateReservationsReport
+  generateReservationsReport,
+  getUnavailableDates
 } from '../controllers/reservationController.js';
 import { authenticate } from '../middleware/auth.js';
 
@@ -19,5 +20,7 @@ router.delete('/:id', authenticate, deleteReservation);
 router.get('/available-dates', getAvailableDates);
 router.get('/:id/boleto', generateReservationBoleto);
 router.get('/report', generateReservationsReport);
+router.get("/available-dates", getAvailableDates);
+router.get("/unavailable-dates", getUnavailableDates);
 
 export default router;

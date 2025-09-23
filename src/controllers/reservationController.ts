@@ -35,10 +35,13 @@ export const getReservations = async (req: Request, res: Response) => {
 
 export const createReservation = async (req: Request, res: Response) => {
   try {
-    const { ownerName, apartment, block, phone, date, paymentType, amount } = req.body;
+    const { owner_name, apartment, block, phone, date, paymentType, amount } = req.body;
 
-    // Validate required fields
-    if (!ownerName || !apartment || !block || !phone || !date || !paymentType) {
+    // Default status
+    const finalStatus = req.body.status || 'pending';
+
+    // Validate required fields (status não é necessário)
+    if (!owner_name || !apartment || !block || !phone || !date || !paymentType) {
       return res.status(400).json({
         success: false,
         message: 'All fields are required'
@@ -61,9 +64,9 @@ export const createReservation = async (req: Request, res: Response) => {
 
     // Create reservation
     const [result] = await pool.execute(
-      `INSERT INTO reservations (owner_name, apartment, block, phone, date, payment_type, amount) 
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [ownerName, apartment, block, phone, date, paymentType, amount]
+      `INSERT INTO reservations (owner_name, apartment, block, phone, date, status, payment_type, amount)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [owner_name, apartment, block, phone, date, finalStatus, paymentType, amount]
     );
 
     const insertResult = result as any;
@@ -81,7 +84,7 @@ export const createReservation = async (req: Request, res: Response) => {
     try {
       await sendWhatsAppNotification(
         process.env.SINDICO_PHONE || '+5561983486146',
-        `Reserva feita no nome de ${ownerName} - Apto ${apartment}/${block} - Tel ${phone}\nRegistrado na ata de reservas\nStatus: aguardando pagamento`
+        `Reserva feita no nome de ${owner_name} - Apto ${apartment}/${block} - Tel ${phone}\nRegistrado na ata de reservas\nStatus: ${finalStatus}`
       );
     } catch (whatsappError) {
       console.error('WhatsApp notification failed:', whatsappError);
@@ -203,6 +206,30 @@ export const getAvailableDates = async (_req: Request, res: Response) => {
     res.status(500).json({
       success: false,
       message: 'Internal server error'
+    });
+  }
+};
+
+export const getUnavailableDates = async (_req: Request, res: Response) => {
+  try {
+    const [rows] = await pool.execute(
+      'SELECT date FROM reservations WHERE status = ? ORDER BY date',
+      ['confirmed']
+    );
+
+    const reservedDates = (rows as any[]).map(row =>
+      new Date(row.date).toISOString().split('T')[0]
+    );
+
+    res.json({
+      success: true,
+      data: reservedDates,
+    });
+  } catch (error) {
+    console.error('Get unavailable dates error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error',
     });
   }
 };
