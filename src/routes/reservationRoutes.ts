@@ -7,13 +7,15 @@ import {
   getAvailableDates,
   generateReservationBoleto,
   generateReservationsReport,
-  getUnavailableDates
+  getUnavailableDates,
+  getReservationById
 } from '../controllers/reservationController.js';
 import { authenticate } from '../middleware/auth.js';
 
 const router = Router();
 
 router.get('/', getReservations);
+router.get('/:id', getReservationById); 
 router.post('/', createReservation);
 router.put('/:id', authenticate, updateReservation);
 router.delete('/:id', authenticate, deleteReservation);

@@ -33,6 +33,39 @@ export const getReservations = async (req: Request, res: Response) => {
   }
 };
 
+export const getReservationById = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+
+    const [rows] = await pool.execute(
+      'SELECT * FROM reservations WHERE id = ?',
+      [id]
+    );
+
+    const reservation = (rows as any[])[0];
+
+    if (!reservation) {
+      return res.status(404).json({
+        success: false,
+        message: 'Reserva não encontrada'
+      });
+    }
+
+    res.json({
+      success: true,
+      data: reservation
+    });
+
+  } catch (error) {
+    console.error('Get reservation by id error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error'
+    });
+  }
+};
+
+
 export const createReservation = async (req: Request, res: Response) => {
   try {
     const { owner_name, apartment, block, phone, date, paymentType, amount } = req.body;
