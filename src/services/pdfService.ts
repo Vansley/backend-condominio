@@ -45,7 +45,7 @@ const generateSingleBoleto = (doc: PDFKit.PDFDocument, reservation: any) => {
   
   // Payment instructions
   doc.fontSize(12).text('Instruções de Pagamento:', 50, 280);
-  doc.text('1. Este boleto deve ser pago até a data da reserva', 70, 300);
+  doc.text('1. Este boleto deve ser pago até a data da reserva.', 70, 300);
   doc.text('2. Após o pagamento, as chaves serão entregues na portaria', 70, 320);
   doc.text('3. A taxa de limpeza é obrigatória para uso do salão', 70, 340);
   
